@@ -2,6 +2,7 @@
  "name": "AtariCraft",
  "icon": "🕹",
  "about": "Atari 8-bit: consoles, library, studio, tools, FujiNet",
+ "details": "Atari 8-bit in the browser: consoles with the classic machines, a studio and tools for making programs, a library of software and books, and FujiNet.",
  "group": "Play and stories",
  "order": 20,
  "entry": "web/index.html",
