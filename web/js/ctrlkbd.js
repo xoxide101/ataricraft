@@ -57,12 +57,10 @@
     return S;
   }
 
-  // Rollover verdict: given the peak simultaneous keys the user held during a test.
+  // Report the observed peak without inferring the keyboard's hardware limit.
   function rolloverVerdict(peak) {
-    if (peak < 2) return 'Hold several keys at once to measure rollover.';
-    if (peak >= 10) return 'Full N-key rollover (' + peak + ' keys held at once).';
-    if (peak >= 6) return peak + '-key rollover (6KRO or better).';
-    return 'Only ' + peak + ' keys registered at once: possible ghosting or a rollover limit (try the other USB port/cable or the wired mode).';
+    if (!peak) return 'Hold several keys at once to test rollover.';
+    return 'Observed at least ' + peak + ' simultaneous ' + (peak === 1 ? 'key' : 'keys') + '; the hardware limit may be higher.';
   }
 
   // Aux bindings for the macro keys: [{source:['kb:F13'], action:'start'}, ...] in slot order.
