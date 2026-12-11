@@ -153,10 +153,12 @@
   const kbSel = $('kbModel'); Object.entries(Kbd.KEYBOARDS).forEach(([k, v]) => kbSel.append(el('option', { value: k, textContent: v.label })));
   kbSel.value = 'nuphy-field75-he-v2';
   const stamp = (e) => (typeof e.timeStamp === 'number' ? e.timeStamp : performance.now());
-  window.addEventListener('keydown', (e) => kst.down(e.code, stamp(e), e.repeat), true);
-  window.addEventListener('keyup', (e) => kst.up(e.code, stamp(e)), true);
+  const kbTest = $('kbTest');
+  kbTest.addEventListener('keydown', (e) => { e.preventDefault(); kst.down(e.code, stamp(e), e.repeat); });
+  kbTest.addEventListener('keyup', (e) => { e.preventDefault(); kst.up(e.code, stamp(e)); if (e.code === 'Escape') kbTest.blur(); });
+  kbTest.addEventListener('blur', () => kst.reset());
   window.addEventListener('blur', () => kst.reset());
-  $('kbReset').onclick = () => { kst = Kbd.createStats(); };
+  $('kbReset').onclick = () => { kst = Kbd.createStats(); kbTest.focus(); };
   function renderKb() {
     const kb = Kbd.KEYBOARDS[kbSel.value], r = kst.report();
     $('kbInfo').textContent = `${kb.label}${kb.pollingHz ? ' | ' + kb.pollingHz + ' Hz' : ''}${kb.rollover !== 'unknown' ? ' | ' + kb.rollover : ''}${kb.wiredOnly ? ' | wired only' : ''}`;

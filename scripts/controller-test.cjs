@@ -31,6 +31,35 @@ const Kbd = require('../web/js/ctrlkbd.js');
   ok(upd({ 'kb:Numpad5': 1 }, { model: '5200' }).keys.cpause, 'bottom macro PAUSE reaches the 5200');
 }
 
+// -- keyboard diagnostic focus and default actions --
+{
+  const vm = require('vm'), nodes = {}, listeners = {};
+  const node = () => ({
+    handlers: {}, append() {}, focus() { this.focused = true; },
+    blur() { this.focused = false; if (this.handlers.blur) this.handlers.blur(); },
+    addEventListener(type, fn) { this.handlers[type] = fn; }
+  });
+  const $ = (id) => nodes[id] || (nodes[id] = node());
+  const page = web('js/ctrlpage.js');
+  const section = page.slice(page.indexOf('  // ---- keyboard diagnostics ----'), page.indexOf('  function renderAll()'));
+  const context = { window: { CtrlKbd: Kbd, addEventListener: (type, fn) => { listeners[type] = fn; } }, $, el: node, setInterval() {} };
+  vm.runInNewContext(section + '\nglobalThis.reportKb = () => kst.report();', context);
+  const area = $('kbTest'), key = (type, code) => {
+    const e = { code, timeStamp: 10, preventDefault() { this.defaultPrevented = true; } };
+    area.handlers[type](e); return e;
+  };
+  ok(/id="kbTest"[^>]*tabindex="0"/.test(web('controller.html')), 'keyboard test area is focusable');
+  $('kbReset').onclick(); ok(area.focused, 'reset focuses keyboard test area');
+  ok(key('keydown', 'KeyA').defaultPrevented && key('keydown', 'Space').defaultPrevented, 'test area suppresses keydown defaults');
+  ok(key('keyup', 'Space').defaultPrevented, 'test area suppresses keyup defaults');
+  eq(context.reportKb().peak, 2, 'space does not reset a simultaneous-key sample');
+  eq(context.reportKb().held, ['KeyA'], 'space release preserves other held keys');
+  area.blur(); eq(context.reportKb().held, [], 'leaving test area clears held keys');
+  area.focus(); key('keydown', 'Escape'); key('keyup', 'Escape');
+  ok(!area.focused, 'escape leaves the test area');
+  ok(!listeners.keydown && !listeners.keyup, 'diagnostics do not intercept profile editor keys');
+}
+
 // -- tables match the emulator's existing code --
 const app = web('js/app.js');
 const qt = /const QTAB = (\{[^}]*\});/.exec(app);
